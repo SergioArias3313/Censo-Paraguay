@@ -1,0 +1,68 @@
+# Fuentes del proyecto. Toda URL usada por el pipeline vive aquí.
+# Revisión de robots.txt y licencia: ver docs/inventario_fuentes.md
+
+http:
+  user_agent: "censo-py-research/0.1 (python-requests; proyecto Ciudata)"
+  min_interval_s: 2.0      # pausa mínima entre solicitudes al mismo host
+  retries: 4               # reintentos ante 429/5xx/errores de red
+  backoff_s: 3.0           # espera base exponencial entre reintentos
+  timeout_s: 180
+
+ine_cartografia:
+  # Página: https://www.ine.gov.py/microdatos/cartografia-digital-2022.php
+  base_url: "https://www.ine.gov.py/microdatos/register/CARTOGRAFIA CENSAL 2022/CARTOGRAFIA CENSAL_SHP/"
+  license: "https://www.ine.gov.py/microdatos/license.php"
+  departamentos:   # nombre de archivo tal como figura en la página del INE
+    "00": "00 ASUNCION.rar"
+    "01": "01 CONCEPCION.rar"
+    "02": "02 SAN PEDRO.rar"
+    "03": "03 COORDILLERA.rar"
+    "04": "04 GUAIRA.rar"
+    "05": "05 CAAGUAZU.rar"
+    "06": "06 CAAZAPA.rar"
+    "07": "07 ITAPUA.rar"
+    "08": "08 MISIONES.rar"
+    "09": "09 PARAGUARI.rar"
+    "10": "10 ALTO PARANA.rar"
+    "11": "11 CENTRAL.rar"
+    "12": "12 NEEMBUCU.rar"
+    "13": "13 AMAMBAY.rar"
+    "14": "14 CANINDEYU.rar"
+    "15": "15 PRESIDENTE HAYES.rar"
+    "16": "16 BOQUERON.rar"
+    "17": "17 ALTO PARAGUAY.rar"
+
+ine_geoserver:
+  # GeoServer del GeoNode del INE (alimenta https://portalgeoestad.ine.gov.py).
+  # robots.txt de geonode.ine.gov.py prohíbe /api/ -> usar solo /geoserver/ (WFS).
+  wfs_url: "https://geonode.ine.gov.py/geoserver/ows"
+  page_size: 5000
+  layers:
+    manzanas: "geonode:manzanas_censo2022"
+    barloc_indicadores: "geonode:barloc_absoluto_16_12_25"
+    distritos_indicadores: "geonode:distritos_con_indicadores_censo_2022_2"
+    # Puntos de viviendas particulares ocupadas, una capa por departamento
+    viviendas:
+      "00": "geonode:viviendas_asuncion"
+      "01": "geonode:viviendas_concepcion"
+      "02": "geonode:viviendas_san_pedro"
+      "03": "geonode:viviendas_cordillera"
+      "04": "geonode:viviendas_guaira"
+      "05": "geonode:viviendas_caaguazu"
+      "06": "geonode:viviendas_caazapa"
+      "07": "geonode:viviendas_itapua"
+      "08": "geonode:viviendas_misiones"
+      "09": "geonode:viviendas_paraguari"
+      "10": "geonode:viviendas_alto_parana"
+      "11": "geonode:viviendas_central"
+      "12": "geonode:viviendas_neembucu"
+      "13": "geonode:viviendas_amambay"
+      "14": "geonode:viviendas_canindeyu"
+      "15": "geonode:viviendas_presidente_hayes"
+      "16": "geonode:viviendas_boqueron"
+      "17": "geonode:viviendas_alto_paraguay"
+      indigenas: "geonode:viviendas_comunidades_indigenas"
+
+piloto:
+  dpto: "11"
+  distrito_nombre: "FERNANDO DE LA MORA"

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datos: se regeneran con el pipeline; el manifest sí se versiona
+data/raw/**
+!data/raw/.gitkeep
+!data/raw/_manifest.csv
+data/processed/**
+!data/processed/.gitkeep
+data/output/**
+!data/output/.gitkeep
+logs/*.log

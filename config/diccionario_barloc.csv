@@ -1,0 +1,27 @@
+campo,etiqueta_oficial,estado,evidencia
+pob1,Población total,confirmado,Etiqueta del popup del Portal Geoestadístico (capa Barrios/Localidades con indicadores Censo 2022) cotejada con WFS para el barrio 1503140 (ZONA ZALAZAR) el 30/11/2026
+pob2,Hombres,confirmado,idem; pob2+pob3=pob1
+pob3,Mujeres,confirmado,idem
+pob4,Población de 0 a 14,confirmado,idem; pob4+pob5+pob6=pob1
+pob5,Población de 15 a 64,confirmado,idem
+pob6,Población de 65 y más,confirmado,idem
+pob7,Edad mediana,confirmado,idem
+pob8,Índice de envejecimiento,confirmado,idem
+pob9,Relación de dependencia demográfica,confirmado,idem
+pob10,Índice de feminidad,confirmado,idem
+viv2,Viviendas particulares,confirmado,idem; viv9+viv10+viv11+viv12+viv13+viv14=viv2
+viv4,Viviendas con energía eléctrica,confirmado,idem
+viv5,Viviendas con agua corriente,confirmado,idem
+viv6,Viviendas con desagüe cloacal,confirmado,idem
+viv7,Viviendas con recolección de basura,confirmado,idem
+viv8,Viviendas con desagüe sanitario,confirmado,idem
+viv9,Casa/Duplex,confirmado,idem
+viv10,Rancho,confirmado,idem
+viv11,Departamento o piso,confirmado,idem
+viv12,Pieza de inquilinato,confirmado,idem
+viv13,Improvisada,confirmado,idem
+viv14,Otra vivienda particular,confirmado,idem
+viv1,,pendiente,Sin etiqueta en el portal. No inferir.
+viv3,,pendiente,Sin etiqueta en el portal. No inferir.
+viv15..viv73,,pendiente,Sin etiqueta en el portal. viv64 viene como texto. No inferir.
+hog1..hog12,,pendiente,Sin etiqueta en el portal. No inferir.

@@ -1,0 +1,8 @@
+requests>=2.31
+pandas>=2.1
+geopandas>=0.14
+pyogrio>=0.7
+shapely>=2.0
+pyyaml>=6.0
+beautifulsoup4>=4.12
+openpyxl>=3.1
