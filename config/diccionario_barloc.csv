@@ -1,27 +1,27 @@
-campo,etiqueta_oficial,estado,evidencia
-pob1,Población total,confirmado,Etiqueta del popup del Portal Geoestadístico (capa Barrios/Localidades con indicadores Censo 2022) cotejada con WFS para el barrio 1503140 (ZONA ZALAZAR) el 30/11/2026
-pob2,Hombres,confirmado,idem; pob2+pob3=pob1
-pob3,Mujeres,confirmado,idem
-pob4,Población de 0 a 14,confirmado,idem; pob4+pob5+pob6=pob1
-pob5,Población de 15 a 64,confirmado,idem
-pob6,Población de 65 y más,confirmado,idem
-pob7,Edad mediana,confirmado,idem
-pob8,Índice de envejecimiento,confirmado,idem
-pob9,Relación de dependencia demográfica,confirmado,idem
-pob10,Índice de feminidad,confirmado,idem
-viv2,Viviendas particulares,confirmado,idem; viv9+viv10+viv11+viv12+viv13+viv14=viv2
-viv4,Viviendas con energía eléctrica,confirmado,idem
-viv5,Viviendas con agua corriente,confirmado,idem
-viv6,Viviendas con desagüe cloacal,confirmado,idem
-viv7,Viviendas con recolección de basura,confirmado,idem
-viv8,Viviendas con desagüe sanitario,confirmado,idem
-viv9,Casa/Duplex,confirmado,idem
-viv10,Rancho,confirmado,idem
-viv11,Departamento o piso,confirmado,idem
-viv12,Pieza de inquilinato,confirmado,idem
-viv13,Improvisada,confirmado,idem
-viv14,Otra vivienda particular,confirmado,idem
-viv1,,pendiente,Sin etiqueta en el portal. No inferir.
-viv3,,pendiente,Sin etiqueta en el portal. No inferir.
-viv15..viv73,,pendiente,Sin etiqueta en el portal. viv64 viene como texto. No inferir.
-hog1..hog12,,pendiente,Sin etiqueta en el portal. No inferir.
+campo,nombre_salida,etiqueta_oficial,tipo,se_estima,estado,evidencia
+pob1,pob_total,Población total,conteo,si,confirmado,Etiqueta del popup del Portal Geoestadístico (capa Barrios/Localidades con indicadores Censo 2022) cotejada con WFS para el barrio 1503140 (ZONA ZALAZAR) el 30/11/2026
+pob2,pob_hombres,Hombres,conteo,si,confirmado,idem; pob2+pob3=pob1
+pob3,pob_mujeres,Mujeres,conteo,si,confirmado,idem
+pob4,pob_0_14,Población de 0 a 14,conteo,si,confirmado,idem; pob4+pob5+pob6=pob1
+pob5,pob_15_64,Población de 15 a 64,conteo,si,confirmado,idem
+pob6,pob_65_mas,Población de 65 y más,conteo,si,confirmado,idem
+pob7,edad_mediana,Edad mediana,indice,no,confirmado,idem
+pob8,ind_envejecimiento,Índice de envejecimiento,indice,no,confirmado,idem
+pob9,rel_dependencia,Relación de dependencia demográfica,indice,no,confirmado,idem
+pob10,ind_feminidad,Índice de feminidad,indice,no,confirmado,idem
+viv2,viv_particulares,Viviendas particulares,conteo,si,confirmado,idem; viv9+viv10+viv11+viv12+viv13+viv14=viv2
+viv4,viv_energia_electrica,Viviendas con energía eléctrica,conteo,si,confirmado,idem
+viv5,viv_agua_corriente,Viviendas con agua corriente,conteo,si,confirmado,idem
+viv6,viv_desague_cloacal,Viviendas con desagüe cloacal,conteo,si,confirmado,idem
+viv7,viv_recoleccion_basura,Viviendas con recolección de basura,conteo,si,confirmado,idem
+viv8,viv_desague_sanitario,Viviendas con desagüe sanitario,conteo,si,confirmado,idem
+viv9,viv_casa_duplex,Casa/Duplex,conteo,si,confirmado,idem
+viv10,viv_rancho,Rancho,conteo,si,confirmado,idem
+viv11,viv_departamento,Departamento o piso,conteo,si,confirmado,idem
+viv12,viv_inquilinato,Pieza de inquilinato,conteo,si,confirmado,idem
+viv13,viv_improvisada,Improvisada,conteo,si,confirmado,idem
+viv14,viv_otra_particular,Otra vivienda particular,conteo,si,confirmado,idem
+viv1,,,,no,pendiente,Sin etiqueta en el portal. No inferir.
+viv3,,,,no,pendiente,Sin etiqueta en el portal. No inferir.
+viv15..viv73,,,,no,pendiente,Sin etiqueta en el portal. viv64 viene como texto. No inferir.
+hog1..hog12,,,,no,pendiente,Sin etiqueta en el portal. No inferir.
