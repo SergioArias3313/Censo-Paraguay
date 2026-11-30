@@ -12,3 +12,4 @@ data/processed/**
 data/output/**
 !data/output/.gitkeep
 logs/*.log
+logs/*_console.txt

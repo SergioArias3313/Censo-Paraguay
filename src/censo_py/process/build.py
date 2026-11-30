@@ -33,7 +33,8 @@ def output_dictionary(est_cols: pd.DataFrame) -> pd.DataFrame:
         ("manzanas_estimacion", "n_viv_puntos", "Puntos de viviendas particulares ocupadas del INE dentro de la manzana (capas viviendas_*). Conteo observado; ver discrepancia en docs/metodologia.md", "observado"),
         ("manzanas_estimacion", "puntos_barrio", "Total de puntos de viviendas del barrio, dentro y fuera de manzanas", "observado"),
         ("manzanas_estimacion", "proporcion_barrio", "n_viv_puntos / puntos_barrio: proporción usada para el reparto", "calculado"),
-        ("manzanas_estimacion", "estado", "estimado | barrio_sin_puntos | barrio_sin_datos_oficiales", "calculado"),
+        ("manzanas_estimacion", "estado", "estimado | barrio_sin_puntos | barrio_sin_datos_oficiales | barrio_con_cifras_vacias (el INE publica el barrio sin cifras)", "calculado"),
+        ("manzanas_estimacion", "n_partes", "Piezas con la misma clave en la cartografía que se unieron en una sola manzana", "calculado"),
         ("manzanas_estimacion", "tipo_dato", "Siempre ESTIMACION para los campos est_*", "calculado"),
     ]
     for _, r in est_cols.iterrows():
@@ -56,9 +57,15 @@ def metadata(stats: dict) -> pd.DataFrame:
         "metodo": "Reparto proporcional de cifras oficiales de barrio/localidad según puntos de viviendas del INE (ver docs/metodologia.md). Los campos est_* son ESTIMACIONES.",
         "crs": CRS_OUT,
         "generado": date.today().isoformat(),
-        "asignacion_puntos": json.dumps(stats, ensure_ascii=False),
+        "limpieza_y_asignacion": json.dumps(stats, ensure_ascii=False),
     }
     return pd.DataFrame(items.items(), columns=["clave", "valor"])
+
+
+def to_multi(geoms):
+    """Tipo de geometría uniforme (MultiPolygon) para que la capa abra bien en cualquier SIG."""
+    from shapely.geometry import MultiPolygon, Polygon
+    return geoms.apply(lambda g: MultiPolygon([g]) if isinstance(g, Polygon) else g)
 
 
 def main():
@@ -82,8 +89,15 @@ def main():
     cols = ["clave", "dpto", "distrito", "area", "bar_loc", "manzana", "cod_barrio", "n_viv_puntos",
             "puntos_barrio", "proporcion_barrio"] + [c for c in m.columns if c.startswith("est_")] + \
            ["tipo_dato", "estado", "fuente_archivo", "geometry"]
-    m[cols].to_file(GPKG, layer="manzanas_estimacion", driver="GPKG")
+    m = m[cols].copy()
+    m["n_partes"] = m["clave"].map(mz.set_index("clave")["n_partes"])
+    m["estado"] = m["estado"].where(m["est_pob_total"].notna() | m["estado"].ne("estimado"),
+                                    "barrio_con_cifras_vacias")
+    m["geometry"] = to_multi(m.geometry)
+    b["geometry"] = to_multi(b.geometry)
+    m.to_file(GPKG, layer="manzanas_estimacion", driver="GPKG")
     b.to_file(GPKG, layer="barrios_oficial", driver="GPKG")
+    stats = {**mz.attrs.get("limpieza", {}), **stats}
     for name, df in [("barrios_resto", resto), ("diccionario", output_dictionary(est_cols)),
                      ("metadatos", metadata(stats))]:
         pyogrio.write_dataframe(df, GPKG, layer=name, driver="GPKG")

@@ -52,8 +52,78 @@ def load_manzanas_shp() -> gpd.GeoDataFrame:
         parts.append(g)
     m = pd.concat(parts, ignore_index=True)
     m.columns = [c.lower() for c in m.columns]
-    log.info("Manzanas SHP: %d de %d archivos", len(m), len(files))
-    return gpd.GeoDataFrame(m, geometry="geometry", crs=CRS_OUT)
+    m = gpd.GeoDataFrame(m, geometry="geometry", crs=CRS_OUT)
+    n0 = len(m)
+    return clean_manzanas(m, n0, len(files))
+
+
+def clean_manzanas(m: gpd.GeoDataFrame, n0: int, nfiles: int) -> gpd.GeoDataFrame:
+    """Limpieza documentada en docs/metodologia.md (sección Limpieza)."""
+    # 1) Clave reconstruida desde sus partes con ceros a la izquierda
+    for c, w in [("dpto", 2), ("distrito", 2), ("bar_loc", 3), ("manzana", 5)]:
+        m[c] = m[c].str.strip().str.zfill(w)
+    m = m.rename(columns={"clave": "clave_original"})
+    m["clave"] = m["dpto"] + m["distrito"] + m["bar_loc"] + m["manzana"]
+    n_rebuilt = int((m["clave"] != m["clave_original"]).sum())
+    # 2) Sin geometría en la fuente -> se excluyen (no pueden recibir puntos)
+    null = m.geometry.isna() | m.geometry.is_empty
+    n_null = int(null.sum())
+    if n_null:
+        log.warning("Manzanas sin geometría en la fuente (excluidas): %d -> %s", n_null,
+                    m.loc[null, "clave"].head(20).tolist())
+    m = m[~null]
+    # 3) Geometrías inválidas reparadas
+    n_invalid = int((~m.geometry.is_valid).sum())
+    m["geometry"] = m.geometry.make_valid()
+    # 3) Filas exactamente duplicadas (misma clave y misma geometría) eliminadas
+    wkb = m.geometry.to_wkb()
+    exact = pd.Series(list(zip(m["clave"], wkb)), index=m.index).duplicated()
+    m = m[~exact.to_numpy()]
+    # 4) Varias piezas con la misma clave -> una sola manzana (multipolígono)
+    m["n_partes"] = m.groupby("clave")["clave"].transform("size")
+    multi = m[m["n_partes"] > 1]
+    if len(multi):
+        attrs = multi.drop(columns="geometry").groupby("clave").first()
+        geoms = multi.groupby("clave").geometry.agg(lambda s: s.union_all())
+        merged = gpd.GeoDataFrame(attrs.join(geoms.rename("geometry")).reset_index(),
+                                  geometry="geometry", crs=CRS_OUT)
+        m = pd.concat([m[m["n_partes"] == 1], merged[m.columns]], ignore_index=True)
+    m = gpd.GeoDataFrame(m, geometry="geometry", crs=CRS_OUT)
+    m["geometry"] = polygonal(m.geometry)
+    # 5) Polígonos degenerados (área cero: la reparación los deja como líneas) -> excluidos
+    degen = ~m.geom_type.isin(["Polygon", "MultiPolygon"])
+    n_degen = int(degen.sum())
+    if n_degen:
+        log.warning("Manzanas con polígono degenerado (excluidas): %d -> %s", n_degen,
+                    m.loc[degen, "clave"].tolist())
+    m = m[~degen]
+    log.info("Manzanas SHP: %d filas en %d archivos -> %d manzanas | claves reconstruidas %d | "
+             "geometrías reparadas %d | duplicados exactos %d | claves con varias piezas %d",
+             n0, nfiles, len(m), n_rebuilt, n_invalid, int(exact.sum()),
+             int(multi["clave"].nunique()) if len(multi) else 0)
+    m.attrs["limpieza"] = dict(filas_origen=n0, manzanas=len(m), claves_reconstruidas=n_rebuilt,
+                               sin_geometria=n_null, poligonos_degenerados=n_degen,
+                               geometrias_reparadas=n_invalid, duplicados_exactos=int(exact.sum()),
+                               claves_con_varias_piezas=int(multi["clave"].nunique()) if len(multi) else 0)
+    return m
+
+
+def polygonal(geoms: gpd.GeoSeries) -> gpd.GeoSeries:
+    """Repara y deja solo la parte poligonal (make_valid puede devolver colecciones mixtas)."""
+    from shapely.geometry import MultiPolygon, Polygon
+
+    def fix(g):
+        if g is None:
+            return None
+        if g.is_valid and isinstance(g, (Polygon, MultiPolygon)):
+            return g
+        g = g.buffer(0) if not g.is_valid else g
+        if isinstance(g, (Polygon, MultiPolygon)):
+            return g
+        polys = [p for p in getattr(g, "geoms", []) if isinstance(p, (Polygon, MultiPolygon))]
+        parts = [q for p in polys for q in (p.geoms if isinstance(p, MultiPolygon) else [p])]
+        return MultiPolygon(parts) if parts else g
+    return geoms.make_valid().apply(fix).set_crs(geoms.crs, allow_override=True)
 
 
 def load_wfs(layer: str, label: str = "todo", columns: list[str] | None = None) -> gpd.GeoDataFrame:
@@ -84,7 +154,15 @@ def load_viviendas() -> gpd.GeoDataFrame:
 def load_barrios() -> gpd.GeoDataFrame:
     b = load_wfs(load_config()["ine_geoserver"]["layers"]["barloc_indicadores"])
     b = b.rename(columns={c: "codigo_ine" for c in b.columns if c.lower().startswith("c") and c.lower().endswith("digo")})
-    for c in ["codigo_ine", "cod_dep", "cod_dis", "cod_bar_lo"]:
-        b[c] = b[c].astype(str)
-    b["cod_barrio"] = b["cod_dep"] + b["cod_dis"] + b["cod_bar_lo"]
+    # En la fuente, cod_dis y cod_bar_lo perdieron ceros a la izquierda en ~700 filas;
+    # codigo_ine (7 dígitos) está completo y coincide al 100 % con los códigos rellenados.
+    for c, w in [("codigo_ine", 7), ("cod_dep", 2), ("cod_dis", 2), ("cod_bar_lo", 3)]:
+        b[c] = b[c].astype(str).str.strip().str.zfill(w)
+    b["cod_barrio"] = b["codigo_ine"]
+    bad = b["cod_barrio"] != b["cod_dep"] + b["cod_dis"] + b["cod_bar_lo"]
+    if bad.any():
+        raise ValueError(f"{int(bad.sum())} barrios con codigo_ine inconsistente")
+    if b["cod_barrio"].duplicated().any():
+        raise ValueError("codigo_ine duplicado en la capa de barrios")
+    b["geometry"] = polygonal(b.geometry)
     return b

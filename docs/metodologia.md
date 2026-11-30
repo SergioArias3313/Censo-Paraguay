@@ -36,3 +36,36 @@ est_X_m      = X_b (oficial) × proporcion_m
 3. **Viviendas colectivas** (hogares de ancianos, cuarteles, etc.): no tienen puntos. Su población, si está incluida en `pob1`, se reparte entre las viviendas particulares del barrio.
 4. **Hogares:** los campos `hog*` no tienen definición oficial confirmada, así que no se estiman todavía (ver `docs/borrador_solicitud_INE.md`).
 5. **Edad:** solo hay tres grandes grupos (0–14, 15–64, 65+) en la capa de barrios.
+
+## Limpieza de insumos (automática, en `process/load.py`)
+
+Los datos crudos no se modifican: toda corrección se aplica al leerlos.
+
+| Problema en la fuente | Casos | Tratamiento |
+|---|---:|---|
+| Capa de barrios: `cod_dis` y `cod_bar_lo` sin ceros a la izquierda | ~700 filas | Relleno con ceros. El código resultante coincide al 100 % con `codigo_ine` (7 dígitos), que se usa como llave |
+| Manzanas con clave de 11 dígitos (campo `manzana` sin cero inicial) | 23 | Clave reconstruida: dpto(2)+distrito(2)+barrio(3)+manzana(5) |
+| Manzanas sin geometría | 75 | Excluidas (listadas en el log) |
+| Polígonos degenerados (área cero) | 26 | Excluidos (listados en el log) |
+| Geometrías inválidas | 71 | Reparadas con `make_valid` |
+| Filas duplicadas exactas (misma clave y polígono) | 303 | Eliminadas |
+| Varias piezas con la misma clave | 49 claves | Unidas en un multipolígono (`n_partes`) |
+
+Resultado: de 106.535 filas en los SHP oficiales quedan **106.060 manzanas**.
+
+El WFS `manzanas_censo2022` (versión posterior, abril 2026) difiere del SHP en unas 250 claves. Se usa el SHP por ser la descarga directa oficial.
+
+## Resultados nacionales (corrida del 30/11/2026)
+
+| | Valor |
+|---|---|
+| Puntos de viviendas del INE | 1.785.876 |
+| … dentro de una manzana de su mismo barrio | 1.224.232 (68,6 %) |
+| … fuera de toda manzana (rural disperso) | 559.027 (31,3 %) |
+| … en una manzana de otro barrio (no asignados) | 2.617 (0,15 %) |
+| … con un código de barrio inexistente en la capa de barrios | 416 |
+| Población asignada a manzanas | 4,28 M de 6,11 M (**70,0 %**); el resto está en `barrios_resto` |
+| Conciliación por barrio (manzanas + resto vs. oficial) | Diferencia máxima 0,004 (redondeo) |
+| Barrios con cifras vacías en la fuente | 23 (sin manzanas; no se rellenan) |
+| Barrios sin ningún punto de vivienda | 19 (2.635 personas; quedan íntegros en el resto) |
+| Total de la capa de barrios vs. tabulado oficial del INE (Cuadro 1) | 6.109.640 vs. 6.109.903 (−263; −0,004 %) |

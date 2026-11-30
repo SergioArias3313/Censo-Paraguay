@@ -6,8 +6,9 @@ Viviendas 2022 (INE Paraguay) a nivel manzana.
 Jira: DA-331 (extracción) · DA-332 (procesamiento) · DA-333 (validación).
 
 ## Estado
-- **Factibilidad (30/11/2026): hecha.** Ver [docs/factibilidad_piloto.md](docs/factibilidad_piloto.md).
-  Esperando decisión sobre el enfoque de estimación.
+- Factibilidad (30/11/2026): hecha, ver [docs/factibilidad_piloto.md](docs/factibilidad_piloto.md). Opción A aprobada.
+- **DA-331 y DA-332 (30/11/2026): primera versión nacional** en `data/output/censo2022_paraguay_manzanas.gpkg`. Ver [docs/metodologia.md](docs/metodologia.md).
+- Pendiente DA-333: validación por departamento y distrito, y revisión en mapa.
 - Fuentes, licencias y robots.txt: [docs/inventario_fuentes.md](docs/inventario_fuentes.md).
 
 ## Instalación (Windows)
