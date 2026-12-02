@@ -8,6 +8,7 @@ from __future__ import annotations
 import html
 import json
 import logging
+from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
@@ -170,6 +171,8 @@ def main():
                                             "distrito": "Distrito", "barrio": "Barrio"})),
         gaps=gaps_html, data=json.dumps(feats, ensure_ascii=False, separators=(",", ":")),
     )
+    css = (Path(__file__).parent / "assets" / "leaflet-1.9.4.css").read_text(encoding="utf-8")
+    page = page.replace("/*LEAFLET_CSS*/", css)  # después de format(): el CSS tiene llaves
     OUT.write_text(page, encoding="utf-8")
     log.info("Reporte: %s (%.1f MB). Muestra: %s. Log: %s", OUT, OUT.stat().st_size / 1e6, codes, logfile)
 
@@ -177,7 +180,7 @@ def main():
 TEMPLATE = r"""<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reporte de calidad</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>/*LEAFLET_CSS*/</style>
 <style>
 :root{{--bg:#fbfaf7;--fg:#1f2328;--mut:#5c6370;--line:#e3e0d8;--card:#fff;--acc:#2f6f5e;--warn:#9a5b13;--bad:#a33b2b}}
 @media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{--bg:#17181a;--fg:#e8e6e1;--mut:#a0a3a8;--line:#33363a;--card:#202225;--acc:#6fc1a6;--warn:#e0a35a;--bad:#ef8a7a}}}}
@@ -190,7 +193,7 @@ main{{max-width:1080px;margin:0 auto;padding:28px 16px 60px}}h1{{font-size:26px;
 th,td{{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}}th{{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}}td.n{{text-align:right;font-variant-numeric:tabular-nums}}
 code{{font-size:12.5px;background:var(--line);padding:1px 4px;border-radius:3px}}ul.gaps li{{margin:6px 0}}
 .note{{border-left:3px solid var(--warn);padding:8px 12px;background:var(--card);border-radius:0 8px 8px 0}}
-#map{{height:520px;border:1px solid var(--line);border-radius:8px}}.bar{{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}}
+#map{{height:520px;border:1px solid var(--line);border-radius:8px;background:var(--card)}}.bar{{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}}
 .bar button{{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}}.bar button.on{{border-color:var(--acc);color:var(--acc);font-weight:600}}
 .lg{{display:flex;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-top:6px;align-items:center}}.sw{{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:4px}}
 .small{{color:var(--mut);font-size:13px}}
@@ -221,6 +224,7 @@ code{{font-size:12.5px;background:var(--line);padding:1px 4px;border-radius:3px}
 {t_samp}
 <div class="bar" id="bar" style="margin-top:12px"></div>
 <div id="map"></div>
+<p id="mapnote" class="small" hidden>El mapa de calles de fondo no está disponible en este visor (OpenStreetMap no entrega teselas a archivos abiertos con doble clic, y las páginas publicadas no cargan imágenes externas). Las manzanas, los puntos y los límites se muestran igual. Para verlo con calles, abre el reporte con <code>ver_reporte.ps1</code>.</p>
 <div class="lg"><span><span class="sw" style="background:#f1e4c3"></span>poca población</span><span><span class="sw" style="background:#8c2d04"></span>mucha población</span><span><span class="sw" style="background:#1f78b4;border-radius:50%;width:8px;height:8px"></span>vivienda INE</span><span><span class="sw" style="border:2px dashed #333;background:none"></span>límite del barrio</span></div>
 
 <h2>5. Vacíos de información</h2>
@@ -234,7 +238,12 @@ code{{font-size:12.5px;background:var(--line);padding:1px 4px;border-radius:3px}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const D={data};
-const map=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:19,attribution:'© OpenStreetMap'}}).addTo(map);
+const map=L.map('map');
+const noBase=()=>{{document.getElementById('mapnote').hidden=false}};
+if(location.protocol==='file:'){{noBase()}}else{{
+ const t=L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:19,attribution:'© OpenStreetMap'}});
+ let failed=false;t.on('tileerror',()=>{{if(!failed){{failed=true;map.removeLayer(t);noBase()}}}});t.addTo(map);
+}}
 const cols=['#f1e4c3','#f6c27a','#ee8a3c','#d4561a','#8c2d04'];
 function col(v,max){{if(v==null)return '#bbb';const t=Math.min(4,Math.floor(5*v/(max||1)));return cols[t]}}
 const fmt=v=>v==null?'—':Number(v).toLocaleString('es-PY',{{maximumFractionDigits:2}});
