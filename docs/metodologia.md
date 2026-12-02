@@ -69,3 +69,14 @@ El WFS `manzanas_censo2022` (versión posterior, abril 2026) difiere del SHP en 
 | Barrios con cifras vacías en la fuente | 23 (sin manzanas; no se rellenan) |
 | Barrios sin ningún punto de vivienda | 19 (2.635 personas; quedan íntegros en el resto) |
 | Total de la capa de barrios vs. tabulado oficial del INE (Cuadro 1) | 6.109.640 vs. 6.109.903 (−263; −0,004 %) |
+
+## Validación (DA-333, 02/12/2026)
+
+Detalle completo, vacíos de información y mapa de muestra en `docs/reporte_calidad.html`.
+
+- **Por barrio:** manzanas + resto = cifra oficial en los 7.995 barrios (diferencia máxima 0,004).
+- **Por departamento (Cuadro 1 del INE):** 10 de 18 idénticos; el resto difiere en 150 personas como máximo.
+- **Por distrito (Cuadros 1.2–1.18):** los 263 distritos se emparejaron por nombre y 240 son idénticos. Los 23 restantes difieren en pares opuestos (p. ej. Loma Plata −132 / Boquerón +132): son localidades asignadas a otro distrito en la capa de barrios del INE. Neto país: −263 personas (−0,004 %).
+- **Asunción por barrio (Cuadro 1.1):** los 67 barrios coinciden; uno difiere solo en la ortografía del nombre (Linch / Lynch).
+- **Muestra en mapa:** 6 barrios con semilla fija. Las manzanas coinciden con el trazado de calles de OpenStreetMap y los puntos caen dentro de las manzanas.
+- **Auditoría en vivo:** `validate.spotcheck` volvió a consultar al INE (barrios 1604013 y 0000006) y todo coincide.
