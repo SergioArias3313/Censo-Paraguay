@@ -97,15 +97,45 @@ def clean_manzanas(m: gpd.GeoDataFrame, n0: int, nfiles: int) -> gpd.GeoDataFram
         log.warning("Manzanas con polígono degenerado (excluidas): %d -> %s", n_degen,
                     m.loc[degen, "clave"].tolist())
     m = m[~degen]
+    # 6) Piezas sin superficie (< MIN_AREA_M2): se quitan las "astillas" de cada manzana y se
+    #    excluyen las manzanas que no conservan ninguna pieza (contorno sin interior en la fuente)
+    m, n_slivers, n_zero = drop_zero_area(m)
     log.info("Manzanas SHP: %d filas en %d archivos -> %d manzanas | claves reconstruidas %d | "
-             "geometrías reparadas %d | duplicados exactos %d | claves con varias piezas %d",
+             "geometrías reparadas %d | duplicados exactos %d | claves con varias piezas %d | "
+             "piezas astilla quitadas %d | manzanas sin superficie excluidas %d",
              n0, nfiles, len(m), n_rebuilt, n_invalid, int(exact.sum()),
-             int(multi["clave"].nunique()) if len(multi) else 0)
+             int(multi["clave"].nunique()) if len(multi) else 0, n_slivers, n_zero)
     m.attrs["limpieza"] = dict(filas_origen=n0, manzanas=len(m), claves_reconstruidas=n_rebuilt,
                                sin_geometria=n_null, poligonos_degenerados=n_degen,
+                               manzanas_sin_superficie=n_zero, piezas_astilla_quitadas=n_slivers,
                                geometrias_reparadas=n_invalid, duplicados_exactos=int(exact.sum()),
                                claves_con_varias_piezas=int(multi["clave"].nunique()) if len(multi) else 0)
     return m
+
+
+MIN_AREA_M2 = 1.0
+CRS_AREA = "EPSG:32721"  # UTM 21S, solo para medir áreas
+
+
+def drop_zero_area(m: gpd.GeoDataFrame) -> tuple[gpd.GeoDataFrame, int, int]:
+    """Quita piezas de área < MIN_AREA_M2 y excluye manzanas que quedan vacías."""
+    from shapely.geometry import MultiPolygon
+
+    parts = m.geometry.explode(index_parts=True)
+    area = parts.to_crs(CRS_AREA).area
+    small = area < MIN_AREA_M2
+    keep = parts[~small]
+    rebuilt = keep.groupby(level=0).agg(lambda s: MultiPolygon(list(s)))
+    zero = ~m.index.isin(rebuilt.index)
+    n_zero = int(zero.sum())
+    if n_zero:
+        log.warning("Manzanas sin superficie (< %.0f m², excluidas): %d -> %s", MIN_AREA_M2, n_zero,
+                    m.loc[zero, "clave"].tolist())
+    # Las manzanas que pierden astillas quedan solo con sus piezas reales
+    n_slivers = int(small[~small.index.get_level_values(0).isin(m.index[zero])].sum())
+    m = m[~zero].copy()
+    m["geometry"] = gpd.GeoSeries(rebuilt.reindex(m.index), crs=m.crs)
+    return gpd.GeoDataFrame(m, geometry="geometry", crs=m.crs), n_slivers, n_zero
 
 
 def polygonal(geoms: gpd.GeoSeries) -> gpd.GeoSeries:

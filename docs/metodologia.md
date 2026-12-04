@@ -46,12 +46,18 @@ Los datos crudos no se modifican: toda corrección se aplica al leerlos.
 | Capa de barrios: `cod_dis` y `cod_bar_lo` sin ceros a la izquierda | ~700 filas | Relleno con ceros. El código resultante coincide al 100 % con `codigo_ine` (7 dígitos), que se usa como llave |
 | Manzanas con clave de 11 dígitos (campo `manzana` sin cero inicial) | 23 | Clave reconstruida: dpto(2)+distrito(2)+barrio(3)+manzana(5) |
 | Manzanas sin geometría | 75 | Excluidas (listadas en el log) |
-| Polígonos degenerados (área cero) | 26 | Excluidos (listados en el log) |
+| Polígonos degenerados (la reparación los deja como líneas) | 26 | Excluidos (listados en el log) |
+| Manzanas sin superficie: contorno sin interior (< 1 m²), todas con 0 puntos de vivienda | 170 | Excluidas (listadas en el log) |
+| Piezas astilla (< 1 m²) dentro de una manzana válida | 52 | Quitadas; la manzana conserva sus piezas reales |
 | Geometrías inválidas | 71 | Reparadas con `make_valid` |
 | Filas duplicadas exactas (misma clave y polígono) | 303 | Eliminadas |
 | Varias piezas con la misma clave | 49 claves | Unidas en un multipolígono (`n_partes`) |
 
-Resultado: de 106.535 filas en los SHP oficiales quedan **106.060 manzanas**.
+Resultado: de 106.535 filas en los SHP oficiales quedan **105.890 manzanas**, todas polígonos o multipolígonos.
+
+Las áreas se miden en UTM 21S (EPSG:32721). Ninguna exclusión cambia los totales: la población de los puntos que no caen en una manzana va a `barrios_resto`.
+
+**Exportación GeoJSON** (`process/export.py`): coordenadas con 6 decimales y sin la opción RFC7946 de GDAL, que junto con el redondeo convertía unos 250 polígonos válidos en líneas o colecciones. Tras escribir cada archivo se relee y se exige que tenga solo polígonos y el mismo número de manzanas que el GeoPackage.
 
 El WFS `manzanas_censo2022` (versión posterior, abril 2026) difiere del SHP en unas 250 claves. Se usa el SHP por ser la descarga directa oficial.
 

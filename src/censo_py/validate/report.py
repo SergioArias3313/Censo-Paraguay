@@ -148,7 +148,7 @@ def main():
         ("61 campos de vivienda sin definición", "<code>viv1</code>, <code>viv3</code>, <code>viv15..viv73</code>: se conservan sin interpretar."),
         (f"{len(empty)} barrios con cifras vacías en la fuente", "Sobre todo comunidades indígenas. No tienen manzanas; no se rellenan (ver tabla abajo)."),
         ("Barrios sin puntos de viviendas", "19 barrios (2.635 personas) no tienen puntos; su población queda íntegra en el resto."),
-        ("Manzanas excluidas o sin datos", f"{stats.get('sin_geometria', 0)} sin geometría y {stats.get('poligonos_degenerados', 0)} degeneradas excluidas; 103 manzanas cuyo código de barrio no existe en la capa de barrios (estado <code>barrio_sin_datos_oficiales</code>)."),
+        ("Manzanas excluidas o sin datos", f"{stats.get('sin_geometria', 0)} sin geometría, {stats.get('poligonos_degenerados', 0)} degeneradas y {stats.get('manzanas_sin_superficie', 0)} sin superficie (contorno sin interior) excluidas; se quitaron {stats.get('piezas_astilla_quitadas', 0)} piezas astilla de menos de 1 m². 103 manzanas cuyo código de barrio no existe en la capa de barrios (estado <code>barrio_sin_datos_oficiales</code>)."),
         ("Barrios del INE vs. cuadros oficiales por distrito",
          f"23 de 263 distritos difieren (neto {sgn(nat['base_pob_total'] - nat['oficial_pob_total'])} personas a nivel país, −0,004 %). Las diferencias vienen en pares opuestos entre distritos (p. ej. Loma Plata −132 / Boquerón +132): localidades asignadas a otro distrito en la capa de barrios. Es una inconsistencia entre fuentes del INE, no del procesamiento."),
         ("Puntos de viviendas vs. viviendas particulares oficiales",
