@@ -14,3 +14,6 @@ data/output/**
 logs/*.log
 logs/*_console.txt
 .claude/
+
+# Material interno (exploración, borradores): queda en tu PC, no se sube
+_interno/

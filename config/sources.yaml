@@ -66,7 +66,3 @@ ine_geoserver:
 ine_tabulados:
   # Cifras oficiales para validar (DA-333). Enlazado desde https://www.ine.gov.py/publicacion/
   estructura_edad_sexo: "https://www.ine.gov.py/Publicaciones/Biblioteca/documento/257/Resultados finales_Estructura de la poblacion por edad y sexo_2022.xlsx"
-
-piloto:
-  dpto: "11"
-  distrito_nombre: "FERNANDO DE LA MORA"

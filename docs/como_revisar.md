@@ -1,6 +1,6 @@
 # Cómo revisar la extracción y la base
 
-Guía para auditar, sin confiar en lo que dice el código, que los datos se descargaron bien y que la base es correcta. Va de lo más rápido a lo más profundo. Todos los comandos se ejecutan en PowerShell desde la carpeta del proyecto, después de:
+Guía para auditar, sin confiar en lo que dice el código, que los datos se descargaron bien y que la base es correcta. Va de lo más rápido a lo más profundo. Si no ejecutaste el pipeline, descarga los datos desde los Releases del repositorio y descomprímelos en `data/output/` (el GeoPackage y las carpetas `export/` y `validacion/`). Los pasos 1 y 2 funcionan sin datos locales; el 3 requiere `data/raw/`, que se obtiene con `extract.run`. Todos los comandos se ejecutan en PowerShell desde la carpeta del proyecto, después de:
 
 ```powershell
 $env:PYTHONPATH = "src"

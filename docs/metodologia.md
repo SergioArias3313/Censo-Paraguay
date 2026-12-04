@@ -34,7 +34,7 @@ est_X_m      = X_b (oficial) × proporcion_m
 1. **Supuesto:** las viviendas de un mismo barrio tienen, en promedio, la misma composición (personas por vivienda, sexo, edad, servicios). Las manzanas atípicas, como edificios de departamentos o asentamientos, quedan suavizadas hacia el promedio del barrio.
 2. **Puntos vs. cifra oficial:** los puntos no coinciden exactamente con `viv2` (viviendas particulares). En Fernando de la Mora hay un 3,4 % más de puntos. Esto no afecta los totales, porque se usan proporciones dentro del barrio, pero `n_viv_puntos` no debe presentarse como cifra oficial de viviendas.
 3. **Viviendas colectivas** (hogares de ancianos, cuarteles, etc.): no tienen puntos. Su población, si está incluida en `pob1`, se reparte entre las viviendas particulares del barrio.
-4. **Hogares:** los campos `hog*` no tienen definición oficial confirmada, así que no se estiman todavía (ver `docs/borrador_solicitud_INE.md`).
+4. **Hogares:** los campos `hog*` no tienen definición oficial confirmada, así que no se estiman todavía. Se pidió su definición al INE (ver `docs/decisiones.md` §4).
 5. **Edad:** solo hay tres grandes grupos (0–14, 15–64, 65+) en la capa de barrios.
 
 ## Limpieza de insumos (automática, en `process/load.py`)
