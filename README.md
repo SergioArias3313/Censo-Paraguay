@@ -1,4 +1,4 @@
-# Censo Paraguay 2022 a nivel manzana (Ciudata · DA-330)
+# Censo Paraguay 2022 a nivel manzana
 
 Pipeline reproducible que descarga del INE el **Censo Nacional de Población y Viviendas 2022** de Paraguay, lo procesa y entrega **población, sexo, edad, viviendas y servicios por manzana** para todo el país, más la validación contra las cifras oficiales.
 
